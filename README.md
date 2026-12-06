@@ -2,7 +2,7 @@
 
 **한국어** · [English](README.en.md)
 
-화면 **테두리에 색 띠**로 Claude · Gemini · Codex(ChatGPT 플랜)의 남은 사용량을 보여 주는 Windows 트레이 위젯입니다.
+화면 **테두리에 색 띠**로 Claude · Gemini · Codex(ChatGPT 플랜) · Grok의 남은 사용량을 보여 주는 Windows 트레이 위젯입니다.
 사용량을 쓸수록 띠가 짧아져서, 창을 열지 않고도 곁눈질로 잔여량을 알 수 있습니다.
 
 이 저장소는 **Microsoft Store에 올리는 Windows 버전**입니다. macOS 버전은 [usagemeter](https://github.com/WWhaleFe/usagemeter)에 있고, 두 버전은 같은 Rust 코드로 만듭니다.
@@ -22,6 +22,7 @@ Windows 10/11, x64·ARM64.
 ## ✨ 기능
 
 - 화면 가장자리에 AI별 색 띠로 남은 사용량(또는 쓴 양) 표시, 세부 항목(5시간·주간·모델별) 겹쳐 보기
+- AI마다 계정을 최대 5개까지 추가(예: 개인·회사 Claude), 계정별 로그인·선·색·이름
 - 띠에 커서를 올리면 사용량 정보와 그 선 강조
 - 트레이 아이콘: 클릭하면 정보 카드와 미니 차트, 메뉴(클릭 방식은 설정에서 선택)
 - 작업 표시줄을 두르는 선(작업 표시줄을 위·아래·왼쪽·오른쪽 어디로 옮겨도 따라감)

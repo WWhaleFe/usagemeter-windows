@@ -2,7 +2,7 @@
 
 [한국어](README.md) · **English**
 
-A Windows tray widget that shows your remaining **Claude · Gemini · Codex (ChatGPT plan)** usage as thin colored bands along the screen edges.
+A Windows tray widget that shows your remaining **Claude · Gemini · Codex (ChatGPT plan) · Grok** usage as thin colored bands along the screen edges.
 As you use up your quota, the band gets shorter, so you can tell how much is left at a glance.
 
 This repository is **the Windows version, published to the Microsoft Store**. The macOS version lives in [usagemeter](https://github.com/WWhaleFe/usagemeter); both are built from the same Rust code.
@@ -22,6 +22,7 @@ Windows 10/11, x64 and ARM64.
 ## ✨ Features
 
 - Colored bands per AI along the screen edges showing remaining (or used) quota, with sub-items (5-hour, weekly, per-model)
+- Up to 5 accounts per AI (e.g. personal and work Claude), each with its own sign-in, line, color and name
 - Hover a band for usage details, with the hovered line emphasized
 - Tray icon: click for an info card with a mini chart, or the menu (click behavior is configurable)
 - A line around the taskbar that follows it to any side of the screen

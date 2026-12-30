@@ -26,6 +26,7 @@ Windows 10/11, x64 and ARM64.
 - Colored bands per AI along the screen edges showing remaining (or used) quota, with sub-items (5-hour, weekly, per-model)
 - Up to 5 accounts per AI (e.g. personal and work Claude), each with its own sign-in, line, color and name
 - Move the mouse to a screen edge or press a shortcut to raise the box (glance, simple or detailed, with adjustable layout, shape and colors)
+- With several monitors, choose the screens, edges and corners that open the box on a drawing of your real arrangement (it never opens where screens meet)
 - Point at a border line for an info card, with that line emphasized
 - Tray icon: click for an info card with a mini chart, or the menu (click behavior is configurable)
 - A line around the taskbar that follows it to any side of the screen

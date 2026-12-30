@@ -7,9 +7,11 @@
 
 이 저장소는 **Microsoft Store에 올리는 Windows 버전**입니다. macOS 버전은 [usagemeter](https://github.com/WWhaleFe/usagemeter)에 있고, 두 버전은 같은 Rust 코드로 만듭니다.
 
+> **3.0에서 크게 바뀌었습니다.** 화면 가장자리에서 솟는 상자와 새 설정 창·분석 창이 생겼습니다. 2.x에서 업데이트하면 설정·로그인·기록이 이어지고, 쓰던 테두리 선도 그대로 나옵니다.
+
 ## ⬇️ 설치
 
-- **Microsoft Store**: 출시 준비 중입니다. 출시되면 업데이트는 Store가 알아서 합니다.
+- **Microsoft Store**: [UsageMeter](https://apps.microsoft.com/detail/9P0K09D9VQNM)에서 설치하면 업데이트는 Store가 알아서 합니다.
 - **시험판**: [Releases](https://github.com/WWhaleFe/usagemeter-windows/releases)에서 PC에 맞는 파일을 받습니다.
   - 대부분의 PC: `UsageMeter-<버전>-windows-x64-setup.exe`
   - Snapdragon 같은 ARM PC: `...-windows-arm64-setup.exe` (설정 → 시스템 → 정보 → "시스템 종류"에서 확인)
@@ -23,7 +25,8 @@ Windows 10/11, x64·ARM64.
 
 - 화면 가장자리에 AI별 색 띠로 남은 사용량(또는 쓴 양) 표시, 세부 항목(5시간·주간·모델별) 겹쳐 보기
 - AI마다 계정을 최대 5개까지 추가(예: 개인·회사 Claude), 계정별 로그인·선·색·이름
-- 띠에 커서를 올리면 사용량 정보와 그 선 강조
+- 화면 가장자리에 마우스를 대거나 단축키를 누르면 솟는 상자(한눈에·간단히·자세히, 배치·모양·색 조절)
+- 테두리 선에 마우스를 대면 정보 카드와 그 선 강조
 - 트레이 아이콘: 클릭하면 정보 카드와 미니 차트, 메뉴(클릭 방식은 설정에서 선택)
 - 작업 표시줄을 두르는 선(작업 표시줄을 위·아래·왼쪽·오른쪽 어디로 옮겨도 따라감)
 - 사용량 알림, 분석 창(사용 추이·요일×시간대 등)

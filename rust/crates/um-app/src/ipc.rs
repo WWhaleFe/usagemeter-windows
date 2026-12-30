@@ -7,6 +7,7 @@
 
 use serde_json::{Map, Value, json};
 use tauri::{AppHandle, Emitter, Manager};
+use um_core::slime::config::SlimeConfig;
 use um_core::types::BorderEdge;
 
 use um_core::i18n::tr;
@@ -58,14 +59,11 @@ fn snapshot_value(s: &Settings) -> Value {
     serde_json::to_value(s.to_snapshot()).unwrap_or(Value::Null)
 }
 
-/// Windows에서 작업 표시줄 문구로 바꿔 보여 줄 Dock 관련 키(`win.<키>`가 i18n에 있어야 한다).
-const WIN_TERMS: [&str; 28] = [
-    "tab.menuBar", "sec.menuIcon", "menuHover.enable", "menuHover.enableDesc", "tray.clickMode", "disp.iconDesc", "disp.iconUsedDesc", "notify.desc", "display.desc",
-    "login.autostart", "corner.linkMainDock", "part.dockHeight", "part.dockLine", "preset.dockWrap",
-    "seg.hDock", "seg.lDock", "seg.rDock", "zone.dock", "hoverArea.dockLine",
-    "part.dockBoundaryHeight", "part.dockWidth", "seg.dockVertical", "seg.dockTop", "seg.dockBottom", "seg.dockOuter",
-    "help.menuIcon", "help.dockLine", "help.partition",
-];
+/// Windows에는 메뉴바와 Dock이 없어 트레이, 작업 표시줄이라 부른다. 다르게 부를 말은 i18n에 `win.<키>`로 둔다.
+pub fn os_key(k: &str) -> String {
+    let win = format!("win.{k}");
+    if cfg!(windows) && um_core::i18n::has(&win) { win } else { k.to_string() }
+}
 
 /// 화면이 그릴 값 전부. 창이 늦게 뜨는 원인을 찾을 수 있게 오래 걸리면 기록한다.
 #[tauri::command]
@@ -73,6 +71,9 @@ pub fn ui_state(app: AppHandle) -> Value {
     let t = std::time::Instant::now();
     let out = state_value(app);
     let ms = t.elapsed().as_millis();
+    // 개발용: 브라우저에서 설정 화면을 그려 볼 때 쓸 값을 파일로 남긴다.
+    #[cfg(debug_assertions)]
+    if let Ok(p) = std::env::var("UM_DUMP_STATE") { let _ = std::fs::write(p, out.to_string()); }
     if ms >= 200 { tracing::info!("ui_state {ms}ms"); }
     out
 }
@@ -127,6 +128,7 @@ fn state_value(app: AppHandle) -> Value {
                 "id": id, "name": st.main.account_name(id), "loggedIn": ps.logged_in,
                 "service": sp.id, "extra": um_core::accounts::is_extra(id),
                 "label": st.main.account_labels.get(id).cloned().unwrap_or_default(),
+                "tags": st.main.account_tags.get(id).cloned().unwrap_or_default(),
                 "experimental": matches!(sp.id, "gemini" | "grok"),
                 "color": rgba_hex(um_render::border::provider_color(&st.main, id)),
                 "items": items_v, "itemsLive": live,
@@ -138,12 +140,7 @@ fn state_value(app: AppHandle) -> Value {
             }))
         })
         .collect();
-    // Windows에는 Dock이 없어 같은 구역을 작업 표시줄이라 부른다(win.<키> 문구로 바꿔 보냄).
-    let shown_key = |k: &'static str| -> String {
-        let k = st.main.bar_fill_mode.text_key(k);
-        if cfg!(windows) && WIN_TERMS.contains(&k) { format!("win.{k}") } else { k.to_string() }
-    };
-    let strings: Map<String, Value> = um_core::i18n::keys().map(|k| (k.to_string(), Value::String(tr(&shown_key(k), lang)))).collect();
+    let strings: Map<String, Value> = um_core::i18n::keys().map(|k| (k.to_string(), Value::String(tr(&os_key(st.main.bar_fill_mode.text_key(k)), lang)))).collect();
     json!({
         "dockSide": ds.iter().find(|d| edit.as_ref().or(st.main_display_id.as_ref()).map_or(d.is_primary, |id| id == &d.id))
             .or_else(|| ds.first()).and_then(|d| d.taskbar).map(|t| match t.side {
@@ -156,6 +153,12 @@ fn state_value(app: AppHandle) -> Value {
         "lang": lang.code(),
         "strings": strings,
         "main": snapshot_value(&st.main),
+        "slime": serde_json::to_value(&st.slime).unwrap_or(Value::Null),
+        "slimeAis": slime_ais(&st), "slimeMain": slime_main(&st),
+        "slimeLayouts": slime_edit(&st).0,
+        "slimeEdit": slime_edit(&st).1,
+        "hideOverlay": st.lines_hidden(), "hotkeyTaken": crate::slime::hotkey_taken(),
+        "glass": glass(), "chart": crate::chart_colors::value(&st),
         "border": snapshot_value(border),
         "cornerUsed": corner_used_value(border, side),
         "editing": edit,
@@ -310,6 +313,7 @@ fn corner_used_value(s: &Settings, side: BorderEdge) -> Value {
 /// 상태가 바뀌었음을 모든 창에 알리고 메뉴·테두리를 갱신한다.
 pub fn changed(app: &AppHandle) {
     let _ = app.emit("ui-state", ());
+    crate::windows::refresh_chart_theme(app);
     #[cfg(target_os = "macos")]
     crate::windows::refresh_titles(app);
     crate::menu::rebuild(app);
@@ -330,7 +334,31 @@ fn patch(s: &mut Settings, patch: &Value) -> Result<(), String> {
     Ok(())
 }
 
-/// 설정 바꾸기. `scope` = "main"(전역 + 주 화면 테두리) 또는 "border"(편집 중인 화면의 테두리).
+fn patch_slime(c: &mut SlimeConfig, patch: &Value) -> Result<(), String> {
+    let mut v = serde_json::to_value(&*c).map_err(|e| e.to_string())?;
+    let (Some(obj), Some(p)) = (v.as_object_mut(), patch.as_object()) else { return Err("bad patch".into()) };
+    obj.extend(p.clone());
+    let mut n: SlimeConfig = serde_json::from_value(v).map_err(|e| e.to_string())?;
+    n.normalize();
+    *c = n;
+    Ok(())
+}
+
+/// 상자에 고리로 놓을 수 있는 계정.
+fn slime_ais(st: &AppState) -> Vec<String> { crate::slime_data::active_ids(st) }
+
+/// AI를 정하지 않은 위젯이 지금 보이는 AI.
+fn slime_main(st: &AppState) -> String { crate::slime_data::main_id(st) }
+
+/// (지금 쓰는 배치, 편집 상태)
+fn slime_edit(st: &AppState) -> (Value, Value) { (json!(crate::slime_edit::current(st)), crate::slime_edit::state(st)) }
+
+#[cfg(target_os = "macos")]
+fn glass() -> bool { um_platform::slime::glass_supported() }
+#[cfg(not(target_os = "macos"))]
+fn glass() -> bool { false }
+
+/// 설정 바꾸기. `scope` = "main"(전역 + 주 화면 테두리), "border"(편집 중인 화면의 테두리), "slime"(솟는 상자).
 #[tauri::command]
 pub fn ui_set(app: AppHandle, scope: String, patch_v: Value) -> Result<(), String> {
     #[cfg(target_os = "macos")]
@@ -350,6 +378,7 @@ pub fn ui_set(app: AppHandle, scope: String, patch_v: Value) -> Result<(), Strin
                 let s = st.displays.entry(id).or_insert(base);
                 patch(s, &patch_v)?;
             }
+            ("slime", _) => patch_slime(&mut st.slime, &patch_v)?,
             _ => patch(&mut st.main, &patch_v)?,
         }
         auto_update_enabled = !prev_auto && crate::update::wants_check(&st.main);
@@ -427,7 +456,8 @@ pub fn ui_action(app: AppHandle, action: String, arg: Value) -> Result<Value, St
         "renameAccount" => {
             let id = s("id").ok_or("id")?;
             let label = s("label").unwrap_or_default();
-            with_state(&app, |st| st.main.rename_account(&id, &label));
+            let tags: Vec<String> = arg.get("tags").and_then(Value::as_array).into_iter().flatten().filter_map(|t| t.as_str().map(String::from)).collect();
+            with_state(&app, |st| { st.main.rename_account(&id, &label); st.main.tag_account(&id, &tags); });
         }
         "login" | "logout" => {
             let id = s("id").ok_or("id")?;
@@ -615,6 +645,19 @@ pub fn ui_action(app: AppHandle, action: String, arg: Value) -> Result<Value, St
             let svg = code.render::<qrcode::render::svg::Color>().min_dimensions(130, 130).quiet_zone(true).build();
             return Ok(json!({"svg": svg, "url": KAKAO_URL}));
         }
+        // 설정 창에서 상자를 열어 둔다. place가 없으면 닫는다.
+        "slimePreview" => {
+            let place = arg.get("place").cloned().and_then(|v| serde_json::from_value(v).ok());
+            let fixed = arg.get("fixed").and_then(Value::as_bool).unwrap_or(false);
+            let h = app.clone();
+            let _ = app.run_on_main_thread(move || crate::slime::preview(&h, place, fixed));
+        }
+        "slimeEdit" => return crate::slime_edit::command(&app, arg),
+        // 메뉴의 "테두리 숨기기"와 같은 값이다.
+        "hideOverlay" => {
+            let on = arg.get("on").and_then(Value::as_bool).ok_or("on")?;
+            with_state(&app, |st| st.hide_lines(on));
+        }
         "openAnalytics" => crate::windows::open(&app, "analytics"),
         #[cfg(target_os = "macos")]
         "pickColor" => {
@@ -685,4 +728,19 @@ fn with_state(app: &AppHandle, f: impl FnOnce(&mut AppState)) {
     }
     changed(app);
     if auto_update_enabled { crate::menu::check_update(app); }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn 상자_설정은_일부만_바꾸고_틀린_값은_거절한다() {
+        let mut c = SlimeConfig::default();
+        patch_slime(&mut c, &json!({"clear": 500, "ringSize": "xs"})).unwrap();
+        assert_eq!((c.clear, c.ring_size), (60.0, um_core::slime::config::RingSize::Xs));
+        let before = c.clone();
+        assert!(patch_slime(&mut c, &json!({"open": "없는값"})).is_err());
+        assert_eq!(c, before);
+    }
 }

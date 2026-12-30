@@ -2931,6 +2931,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "objc2-image-io"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "32b0446e98cf4a784cc7a0177715ff317eeaa8463841c616cfc78aa4f953c4ea"
+dependencies = [
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+]
+
+[[package]]
 name = "objc2-io-surface"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5353,7 +5363,7 @@ dependencies = [
 
 [[package]]
 name = "um-app"
-version = "2.3.2"
+version = "3.0.2"
 dependencies = [
  "arboard",
  "block2",
@@ -5390,7 +5400,7 @@ dependencies = [
 
 [[package]]
 name = "um-core"
-version = "2.3.2"
+version = "3.0.2"
 dependencies = [
  "chrono",
  "plist",
@@ -5402,7 +5412,7 @@ dependencies = [
 
 [[package]]
 name = "um-locallogs"
-version = "2.3.2"
+version = "3.0.2"
 dependencies = [
  "chrono",
  "directories",
@@ -5416,7 +5426,7 @@ dependencies = [
 
 [[package]]
 name = "um-platform"
-version = "2.3.2"
+version = "3.0.2"
 dependencies = [
  "block2",
  "objc2",
@@ -5424,14 +5434,16 @@ dependencies = [
  "objc2-core-foundation",
  "objc2-core-graphics",
  "objc2-foundation",
+ "objc2-image-io",
  "objc2-quartz-core",
  "thiserror 2.0.21",
+ "tiny-skia",
  "windows",
 ]
 
 [[package]]
 name = "um-providers"
-version = "2.3.2"
+version = "3.0.2"
 dependencies = [
  "chrono",
  "serde",
@@ -5441,7 +5453,7 @@ dependencies = [
 
 [[package]]
 name = "um-render"
-version = "2.3.2"
+version = "3.0.2"
 dependencies = [
  "chrono",
  "cosmic-text",

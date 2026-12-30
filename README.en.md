@@ -7,9 +7,11 @@ As you use up your quota, the band gets shorter, so you can tell how much is lef
 
 This repository is **the Windows version, published to the Microsoft Store**. The macOS version lives in [usagemeter](https://github.com/WWhaleFe/usagemeter); both are built from the same Rust code.
 
+> **3.0 is a big update.** It adds a box that rises from the screen edge, plus new settings and analytics windows. Updating from 2.x keeps your settings, sign-ins and history, and your border lines stay as they were.
+
 ## ⬇️ Install
 
-- **Microsoft Store**: coming soon. Once published, the Store keeps it up to date.
+- **Microsoft Store**: install [UsageMeter](https://apps.microsoft.com/detail/9P0K09D9VQNM) and the Store keeps it up to date.
 - **Test builds**: get the file for your PC from [Releases](https://github.com/WWhaleFe/usagemeter-windows/releases).
   - Most PCs: `UsageMeter-<version>-windows-x64-setup.exe`
   - ARM PCs (e.g. Snapdragon): `...-windows-arm64-setup.exe` (Settings → System → About → "System type")
@@ -23,7 +25,8 @@ Windows 10/11, x64 and ARM64.
 
 - Colored bands per AI along the screen edges showing remaining (or used) quota, with sub-items (5-hour, weekly, per-model)
 - Up to 5 accounts per AI (e.g. personal and work Claude), each with its own sign-in, line, color and name
-- Hover a band for usage details, with the hovered line emphasized
+- Move the mouse to a screen edge or press a shortcut to raise the box (glance, simple or detailed, with adjustable layout, shape and colors)
+- Point at a border line for an info card, with that line emphasized
 - Tray icon: click for an info card with a mini chart, or the menu (click behavior is configurable)
 - A line around the taskbar that follows it to any side of the screen
 - Usage alerts and an analytics window

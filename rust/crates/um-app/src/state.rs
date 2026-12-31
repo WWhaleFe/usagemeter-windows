@@ -47,8 +47,101 @@ pub struct AppState {
     pub download: crate::update::DownloadState,
     /// 화면에 보일 최신 버전(Windows Store판). 확인 전이면 None.
     pub latest_version: Option<String>,
+    /// 세부 항목의 이름표(키 → 서버가 마지막으로 준 이름).
+    pub names: um_core::item_names::ItemNames,
+    pub agy: AgyState,
     /// Windows Store판: Store 설정 때문에 조용히 설치하지 못했다.
     pub install_blocked: bool,
+}
+
+/// Antigravity CLI(`agy`)의 상태. 계정 화면에서 연결 방법을 안내할 때 쓴다.
+#[derive(Debug, Clone, Copy, PartialEq, Default, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum AgyState {
+    #[default]
+    Unknown,
+    /// 설치돼 있지 않다.
+    Missing,
+    /// 설치돼 있지만 읽지 못했다(로그인이 풀렸거나 응답이 없다).
+    Failed,
+    Ok,
+    /// 사용자가 연결을 끊었다. 다시 연결할 때까지 `agy`를 실행하지 않는다.
+    Off,
+}
+
+/// 연결을 끊어 둔 표시. `agy`의 로그인과는 상관없다.
+const AGY_OFF: &str = "antigravity_off";
+
+/// 3.4: 예전에 "gemini"에 함께 담던 `agy` 자료를 Antigravity로 옮긴다. 옮기기 전에 폴더 안에 사본을 남기고, 끝나면 다시 하지 않는다.
+fn split_antigravity(dir: &Path) -> std::result::Result<(), Box<dyn std::error::Error>> {
+    use um_core::service_split as split;
+    let mark = dir.join("antigravity_split_done");
+    if mark.exists() { return Ok(()); }
+    let back = dir.join("backup-before-3.4.0");
+    let done = back.join("done");
+    // 못 읽는 파일은 멈추고, 내용이 깨진 파일은 앱도 쓰지 못하므로 건너뛴다.
+    let read = |p: &Path| -> std::io::Result<Option<serde_json::Value>> {
+        match std::fs::read_to_string(p) {
+            Ok(t) => Ok(serde_json::from_str(&t).ok()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(e),
+        }
+    };
+    let mut db = HistoryDb::open(dir.join("history.db"))?;
+    let known = read(&dir.join("known_items.json"))?;
+    // 사본만 있고 표시가 없으면 옮기다 끊긴 것이라 이어서 한다.
+    let used = done.exists() || db.has_agy()? || known.as_ref().is_some_and(|v| v["gemini"].to_string().contains("\"model:"));
+    if used {
+        let displays: Vec<PathBuf> = std::fs::read_dir(dir.join("displays")).into_iter().flatten().flatten().map(|e| e.path())
+            .filter(|p| p.extension().is_some_and(|x| x == "json")).collect();
+        if !done.exists() {
+            std::fs::create_dir_all(back.join("displays"))?;
+            for e in std::fs::read_dir(dir)?.flatten().filter(|e| e.path().extension().is_some_and(|x| x == "json")) {
+                std::fs::copy(e.path(), back.join(e.file_name()))?;
+            }
+            for p in &displays { std::fs::copy(p, back.join("displays").join(p.file_name().unwrap_or_default()))?; }
+            let copy = back.join("history.db");
+            if copy.exists() { std::fs::remove_file(&copy)?; }
+            db.backup_to(&copy)?;
+            std::fs::write(&done, "1")?;
+        }
+        let apply = |db: &mut HistoryDb| -> std::result::Result<usize, Box<dyn std::error::Error>> {
+            let moved = db.split_agy()?;
+            let edit = |p: PathBuf, f: &dyn Fn(&mut serde_json::Value)| -> std::io::Result<()> {
+                let Some(mut v) = read(&p)? else { return Ok(()) };
+                f(&mut v);
+                let tmp = p.with_extension("json.tmp");
+                std::fs::write(&tmp, v.to_string())?;
+                std::fs::rename(tmp, p)
+            };
+            for p in displays.iter().cloned().chain([dir.join("settings.json")]) { edit(p, &split::settings)?; }
+            edit(dir.join("presets.json"), &|v| {
+                if !v.is_object() { return; }
+                for p in v["presets"].as_array_mut().into_iter().flatten() { split::settings(&mut p["snapshot"]); }
+                split::settings(&mut v["default"]);
+            })?;
+            edit(dir.join("slime.json"), &split::slime)?;
+            edit(dir.join("known_items.json"), &split::known_items)?;
+            edit(dir.join("notifications.json"), &split::notifications)?;
+            Ok(moved)
+        };
+        match apply(&mut db) {
+            Ok(moved) => tracing::info!("Antigravity 분리: 이력 표본 {moved}개를 옮김"),
+            Err(e) => {
+                // 반만 옮긴 자료로 앱이 돌지 않게 사본으로 되돌리고, 다음 시작에 처음부터 다시 한다.
+                drop(db);
+                for f in ["history.db-wal", "history.db-shm"] { let _ = std::fs::remove_file(dir.join(f)); }
+                for e in std::fs::read_dir(&back)?.flatten().filter(|e| e.path().is_file() && e.file_name() != "done") {
+                    std::fs::copy(e.path(), dir.join(e.file_name()))?;
+                }
+                for e in std::fs::read_dir(back.join("displays"))?.flatten() { std::fs::copy(e.path(), dir.join("displays").join(e.file_name()))?; }
+                std::fs::remove_file(&done)?;
+                return Err(e);
+            }
+        }
+    }
+    std::fs::write(mark, "1")?;
+    Ok(())
 }
 
 impl AppState {
@@ -76,6 +169,8 @@ impl AppState {
             download: Default::default(),
             latest_version: None,
             install_blocked: false,
+            names: Default::default(),
+            agy: AgyState::default(),
         }
     }
 
@@ -84,10 +179,18 @@ impl AppState {
         Self::new(data_dir())
     }
 
+    /// 선 옆 정보 카드는 메뉴바 정보 카드와 한 값을 썼다. 이제 따로 고르므로 보이던 그대로 한 번만 옮긴다.
+    fn split_line_card(&mut self) {
+        if std::fs::read_to_string(self.dir.join("slime.json")).is_ok_and(|t| t.contains("\"lineView\"")) { return; }
+        self.slime.line_view = self.slime.card_view;
+        self.slime.line_info = um_core::slime::config::LINE_INFO.iter().zip(crate::panels::menu_info(&self.main)).filter(|x| x.1).map(|x| x.0.to_string()).collect();
+    }
+
     pub fn load() -> Self {
         let dir = data_dir();
         let _ = std::fs::create_dir_all(dir.join("displays"));
         let first_run = !dir.join("settings.json").exists();
+        if !first_run && let Err(e) = split_antigravity(&dir) { tracing::warn!("Antigravity 분리 실패, 다음 시작에 다시 한다: {e}"); }
         let mut st = Self::new(dir.clone());
         // 쓰던 사람은 테두리 선과 상자를 함께, 새로 설치하면 상자만으로 시작한다.
         let known_user = !first_run || um_core::settings::default_swift_plist_path().is_some_and(|p| p.exists());
@@ -109,6 +212,12 @@ impl AppState {
         if std::fs::read_to_string(dir.join("slime.json")).is_ok_and(|t| !t.contains("\"placeOff\"")) {
             st.slime.place_off = st.disabled_displays.iter().map(|id| (id.clone(), um_core::slime::config::Place::EDGES.to_vec())).collect();
         }
+        // 자세히 보기는 "세부 항목"의 메뉴 칸을 따랐다. 이제 따로 고르므로 보이던 그대로 한 번만 옮긴다.
+        if !std::fs::read_to_string(dir.join("slime.json")).is_ok_and(|t| t.contains("\"detailView\"")) {
+            st.slime.detail_view.limits_off = st.main.sub_item_menu_hidden.iter().cloned().collect();
+        }
+        if dir.join(AGY_OFF).exists() { st.agy = AgyState::Off; }
+        st.split_line_card();
         st.main.apply_platform_rules(cfg!(windows));
         for s in st.displays.values_mut() {
             s.apply_platform_rules(cfg!(windows));
@@ -126,8 +235,17 @@ impl AppState {
         if first_run {
             st.import_swift_history();
         }
+        if let Some(n) = std::fs::read_to_string(dir.join("item_names.json")).ok().and_then(|t| serde_json::from_str(&t).ok()) { st.names = n; }
+        for (id, p) in &st.providers { st.names.seed(id, p.known_items.iter().map(|k| k.id.clone())); }
         st.sync_accounts();
         st.save();
+        // Swift 버전에서 가져온 자료도 나눈다.
+        if first_run && known_user && dir.join("settings.json").exists() {
+            drop(st);
+            return Self::load();
+        }
+        // 새로 설치하면 처음부터 나뉘어 있어 옮길 것이 없다.
+        if first_run { let _ = std::fs::write(dir.join("antigravity_split_done"), "1"); }
         st
     }
 
@@ -247,6 +365,9 @@ impl AppState {
         if let Ok(t) = serde_json::to_string(&known) {
             let _ = std::fs::write(self.dir.join("known_items.json"), t);
         }
+        if let Ok(t) = serde_json::to_string(&self.names) {
+            let _ = std::fs::write(self.dir.join("item_names.json"), t);
+        }
         let v =
             serde_json::json!({ "main": self.main_display_id, "disabled": self.disabled_displays, "widths": self.display_widths, "models": self.display_models });
         let _ = std::fs::write(self.dir.join("displays.json"), v.to_string());
@@ -318,8 +439,39 @@ impl AppState {
         if let Some(m) = self.display_models.remove(old) { self.display_models.insert(new.to_string(), m); }
     }
 
-    pub fn apply_snapshot(&mut self, id: &str, snap: UsageSnapshot) {
+    /// 메뉴와 설정에 보일 AI. `agy`가 없거나 연결을 끊었으면 Antigravity는 계정 화면에만 나온다(설정과 이력은 남는다).
+    pub fn shown_ids(&self) -> impl Iterator<Item = &String> {
+        self.main.provider_order.iter().filter(|id| !matches!(self.agy, AgyState::Missing | AgyState::Off) || !um_core::accounts::is_local(id))
+    }
+
+    /// Antigravity 연결을 끊거나 다시 잇는다. 순서·색·이력은 남겨 다시 이으면 그대로 돌아온다.
+    pub fn connect_agy(&mut self, on: bool) -> std::io::Result<()> {
+        let mark = self.dir.join(AGY_OFF);
+        if on {
+            if mark.exists() { std::fs::remove_file(mark)?; }
+            if self.agy == AgyState::Off { self.agy = AgyState::Unknown; }
+        } else {
+            std::fs::write(mark, "1")?;
+            self.agy = AgyState::Off;
+        }
+        self.rebuild_snapshots();
+        Ok(())
+    }
+
+    /// 조회 결과를 적는다. 조회하는 사이에 연결을 끊었으면 끊은 채로 둔다. 바뀌었으면 true.
+    pub fn set_agy(&mut self, now: AgyState) -> bool {
+        if self.agy == AgyState::Off || self.agy == now { return false; }
+        self.agy = now;
+        self.rebuild_snapshots();
+        true
+    }
+
+    pub fn apply_snapshot(&mut self, id: &str, mut snap: UsageSnapshot) {
         self.seeds.remove(id);
+        if snap.status == um_core::model::UsageStatus::Ok {
+            self.names.adopt(id, &mut snap);
+            if self.main.adopt_local(id) { for s in self.displays.values_mut() { s.adopt_local(id); } }
+        }
         self.providers.entry(id.to_string()).or_default().apply(snap);
         self.rebuild_snapshots();
     }
@@ -338,7 +490,7 @@ impl AppState {
     pub fn rebuild_snapshots(&mut self) {
         self.sync_accounts();
         let mut out = BTreeMap::new();
-        for id in &self.main.provider_order {
+        for id in self.shown_ids() {
             if let Some(s) = self.providers.get(id).and_then(|p| p.active_snapshot()) {
                 out.insert(id.clone(), s.clone());
             } else if let Some(s) = self.seeds.get(id) {
@@ -346,6 +498,13 @@ impl AppState {
             }
         }
         self.snapshots = out;
+    }
+
+    /// 설정·분석에 보일 세부 항목(지금 값이면 true). 기억해 둔 항목에는 마지막 이름을 붙인다.
+    pub fn sub_items(&self, id: &str) -> (Vec<um_core::model::UsageSubItem>, bool) {
+        let (items, live) = self.providers.get(id).map(|p| p.sub_items()).unwrap_or_default();
+        if live { return (items, true); }
+        (items.into_iter().map(|i| self.names.item(id, &i.id, i.remaining_ratio, i.reset_at).unwrap_or(i)).collect(), false)
     }
 
     pub fn is_logged_in(&self, id: &str) -> bool {
@@ -464,6 +623,36 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(windows))]
+    fn 선_옆_카드는_함께_쓰던_값에서_시작해_따로_저장된다() {
+        use um_core::slime::config::CardView;
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..").join("target").join("parity-tests").join(crate::menu::new_id());
+        std::fs::create_dir_all(dir.join("displays")).unwrap();
+        let read = || {
+            let mut st = AppState::new(dir.clone());
+            st.slime = read_slime(&dir, true);
+            st.read_files();
+            st.split_line_card();
+            st
+        };
+        let mut st = AppState::new(dir.clone());
+        st.main.menu_show_reset = false;
+        st.main.menu_show_pace = true;
+        st.save();
+        // 3.5.0이 남긴 파일에는 lineView가 없다.
+        std::fs::write(dir.join("slime.json"), r#"{"mode":"line","cardView":"text"}"#).unwrap();
+        let mut st = read();
+        assert_eq!(st.slime.line_view, CardView::Text);
+        assert_eq!(st.slime.line_info, ["fiveHour", "weekly", "models", "countdown", "pace"]);
+        st.slime.card_view = CardView::Detail;
+        st.main.menu_show_pace = false;
+        st.save();
+        let st = read();
+        assert_eq!((st.slime.card_view, st.slime.line_view), (CardView::Detail, CardView::Text));
+        assert!(st.slime.line_info.iter().any(|x| x == "pace"));
+    }
+
+    #[test]
     fn 프리셋과_기억_항목과_알림키_재시작_복원() {
         let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..").join("target").join("parity-tests").join(crate::menu::new_id());
         std::fs::create_dir_all(dir.join("displays")).unwrap();
@@ -513,6 +702,151 @@ mod tests {
         // 처음 보는 모니터는 아무것도 이어받지 않는다.
         st.adopt_known_displays(&[("A#1", None, Some("DEL-0001")), ("B#9", None, Some("DEL-0002")), ("C#3", Some("DISPLAY3"), Some("SAM-0003"))]);
         assert!(!st.display_known("C#3"));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    fn agy_snap(label: &str) -> UsageSnapshot {
+        let mut s = UsageSnapshot::failed("antigravity", UsageStatus::Ok, chrono::Utc::now());
+        (s.remaining_ratio, s.five_hour_ratio, s.secondary_ratio, s.main_label) = (0.5, Some(0.9), Some(0.5), Some("Gemini".into()));
+        s.model_buckets = Some(vec![um_core::model::UsageModelBucket { key: Some("3p".into()), label: label.into(), remaining_ratio: 0.7, reset_at: None, is_five_hour: false }]);
+        s
+    }
+
+    #[test]
+    fn 안티그래비티는_처음_읽혔을_때_들어오고_실패는_마지막_값을_둔다() {
+        let mut st = AppState::new(PathBuf::new());
+        st.displays.insert("화면".into(), Settings::default());
+        let before = st.main.provider_order.clone();
+        st.apply_snapshot("antigravity", UsageSnapshot::failed("antigravity", UsageStatus::Unavailable("no_agy".into()), chrono::Utc::now()));
+        assert_eq!(st.main.provider_order, before);
+        st.apply_snapshot("antigravity", agy_snap("Claude and GPT"));
+        assert_eq!(st.main.provider_order.last().map(String::as_str), Some("antigravity"));
+        assert_eq!(st.displays["화면"].provider_order, st.main.provider_order);
+        assert!(st.displays["화면"].provider_layouts.contains_key("antigravity"));
+        assert!(!st.snapshots.contains_key("gemini"));
+        st.apply_snapshot("antigravity", UsageSnapshot::failed("antigravity", UsageStatus::Unavailable("x".into()), chrono::Utc::now()));
+        assert_eq!(st.snapshots["antigravity"].remaining_ratio, 0.5);
+        // 저장한 순서와 프리셋을 거쳐도 남는다.
+        let again = Settings::from_json(&st.main.to_json().unwrap()).unwrap();
+        assert_eq!(again.provider_order, st.main.provider_order);
+        let place = st.main.provider_layouts["antigravity"].clone();
+        st.main.apply_preset(&Settings::default().to_snapshot());
+        assert_eq!(st.main.provider_layouts.get("antigravity"), Some(&place));
+        assert!(st.main.provider_order.iter().any(|p| p == "antigravity"));
+    }
+
+    #[test]
+    fn 읽지_못할_때도_항목은_마지막_이름으로_보인다() {
+        let mut st = AppState::new(PathBuf::new());
+        st.apply_snapshot("antigravity", agy_snap("Claude and GPT"));
+        st.apply_snapshot("antigravity", agy_snap("Partner"));
+        st.providers.get_mut("antigravity").unwrap().snapshot = None;
+        let (items, live) = st.sub_items("antigravity");
+        assert!(!live);
+        assert_eq!(items.iter().map(|i| i.name("남음".into())).collect::<Vec<_>>(), ["Gemini 남음", "Gemini 남음", "Partner 남음"]);
+        assert_eq!(items[2].id, "model:3p:weekly");
+    }
+
+    #[test]
+    fn 쓰던_자료를_나누기_전에_사본을_남기고_한_번만_한다() {
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..").join("target").join("parity-tests").join(crate::menu::new_id());
+        std::fs::create_dir_all(dir.join("displays")).unwrap();
+        let mut old = Settings::default();
+        old.sub_item_colors.insert("gemini/model:Claude and GPT:weekly".into(), [1.0, 0.0, 0.0, 1.0]);
+        for f in ["settings.json", "displays/A.json"] { std::fs::write(dir.join(f), old.to_json().unwrap()).unwrap(); }
+        let known = r#"{"gemini":[{"id":"5h","ratio":1.0},{"id":"model:Claude and GPT:weekly","ratio":0.7}]}"#;
+        std::fs::write(dir.join("known_items.json"), known).unwrap();
+        split_antigravity(&dir).unwrap();
+        let mut st = AppState::new(dir.clone());
+        st.read_files();
+        for s in [&st.main, &st.displays["A"]] {
+            assert_eq!(s.provider_order, ["claude", "antigravity", "gemini", "codex", "grok"]);
+            assert!(s.sub_item_colors.contains_key("antigravity/model:3p:weekly"));
+        }
+        assert_eq!(st.providers["antigravity"].known_items.len(), 2);
+        let back = dir.join("backup-before-3.4.0");
+        assert_eq!(std::fs::read_to_string(back.join("known_items.json")).unwrap(), known);
+        assert_eq!(std::fs::read_to_string(back.join("displays").join("A.json")).unwrap(), old.to_json().unwrap());
+        // 표시가 있으면 다시 건드리지 않는다.
+        std::fs::write(dir.join("known_items.json"), known).unwrap();
+        split_antigravity(&dir).unwrap();
+        assert_eq!(std::fs::read_to_string(dir.join("known_items.json")).unwrap(), known);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn 옮기다_실패하면_사본으로_되돌리고_다음에_다시_한다() {
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..").join("target").join("parity-tests").join(crate::menu::new_id());
+        std::fs::create_dir_all(dir.join("displays")).unwrap();
+        let set = Settings::default().to_json().unwrap();
+        let known = r#"{"gemini":[{"id":"model:Claude and GPT:weekly","ratio":0.7}]}"#;
+        std::fs::write(dir.join("settings.json"), &set).unwrap();
+        std::fs::write(dir.join("known_items.json"), known).unwrap();
+        let item = |x: f64| [("gemini".to_string(), [("gemini-5h".to_string(), x)].into())].into();
+        HistoryDb::open(dir.join("history.db")).unwrap().record(1000.0, &[("gemini".to_string(), 0.5)].into(), &item(0.5), &Default::default()).unwrap();
+        // 임시 파일 자리를 폴더로 막아 이력과 설정을 옮긴 뒤에 실패하게 한다.
+        std::fs::create_dir(dir.join("known_items.json.tmp")).unwrap();
+        assert!(split_antigravity(&dir).is_err());
+        assert_eq!(std::fs::read_to_string(dir.join("settings.json")).unwrap(), set);
+        assert!(HistoryDb::open(dir.join("history.db")).unwrap().has_agy().unwrap());
+        assert!(!dir.join("antigravity_split_done").exists());
+        std::fs::remove_dir(dir.join("known_items.json.tmp")).unwrap();
+        split_antigravity(&dir).unwrap();
+        assert!(std::fs::read_to_string(dir.join("known_items.json")).unwrap().contains("model:3p:weekly"));
+        assert!(!HistoryDb::open(dir.join("history.db")).unwrap().has_agy().unwrap());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn agy가_없으면_숨기고_못_읽으면_마지막_값을_둔다() {
+        let mut st = AppState::new(PathBuf::new());
+        st.main.adopt_local("antigravity");
+        st.seeds.insert("antigravity".into(), agy_snap("Claude and GPT"));
+        st.agy = AgyState::Failed;
+        st.rebuild_snapshots();
+        assert!(st.snapshots.contains_key("antigravity"));
+        st.agy = AgyState::Missing;
+        st.rebuild_snapshots();
+        assert!(!st.snapshots.contains_key("antigravity") && !st.shown_ids().any(|i| i == "antigravity"));
+        assert!(st.main.provider_order.iter().any(|i| i == "antigravity"));
+        // 다시 설치하면 그대로 돌아온다.
+        st.agy = AgyState::Ok;
+        st.rebuild_snapshots();
+        assert!(st.snapshots.contains_key("antigravity"));
+    }
+
+    #[test]
+    fn 연결을_끊으면_숨고_조회가_늦게_끝나도_돌아오지_않는다() {
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..").join("target").join("parity-tests").join(crate::menu::new_id());
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut st = AppState::new(dir.clone());
+        st.apply_snapshot("antigravity", agy_snap("Claude and GPT"));
+        assert!(st.set_agy(AgyState::Ok));
+        st.connect_agy(false).unwrap();
+        assert!(dir.join(AGY_OFF).exists());
+        assert!(!st.snapshots.contains_key("antigravity") && !st.shown_ids().any(|i| i == "antigravity"));
+        // 끊기 전에 시작한 조회가 뒤늦게 끝난다.
+        assert!(!st.set_agy(AgyState::Ok));
+        st.apply_snapshot("antigravity", agy_snap("Claude and GPT"));
+        assert!(!st.snapshots.contains_key("antigravity"));
+        assert!(st.main.provider_order.iter().any(|i| i == "antigravity"));
+        st.connect_agy(true).unwrap();
+        assert!(!dir.join(AGY_OFF).exists() && st.agy == AgyState::Unknown);
+        assert!(st.snapshots.contains_key("antigravity"));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn 안티그래비티를_안_쓰던_사람의_자료는_그대로다() {
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..").join("target").join("parity-tests").join(crate::menu::new_id());
+        std::fs::create_dir_all(&dir).unwrap();
+        let (set, known) = (Settings::default().to_json().unwrap(), r#"{"gemini":[{"id":"5h","ratio":1.0}]}"#);
+        std::fs::write(dir.join("settings.json"), &set).unwrap();
+        std::fs::write(dir.join("known_items.json"), known).unwrap();
+        split_antigravity(&dir).unwrap();
+        assert_eq!(std::fs::read_to_string(dir.join("settings.json")).unwrap(), set);
+        assert_eq!(std::fs::read_to_string(dir.join("known_items.json")).unwrap(), known);
+        assert!(!dir.join("backup-before-3.4.0").exists());
         std::fs::remove_dir_all(dir).unwrap();
     }
 

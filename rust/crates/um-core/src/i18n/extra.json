@@ -254,26 +254,6 @@
     "Weekly used",
     "週間使用"
   ],
-  "info.5hUsed": [
-    "5시간 사용",
-    "5-hour used",
-    "5時間の使用量"
-  ],
-  "info.weeklyUsed": [
-    "주간 사용",
-    "Weekly used",
-    "週間の使用量"
-  ],
-  "info.opusUsed": [
-    "모델별 주간 사용",
-    "Per-model weekly used",
-    "モデル別の週間使用量"
-  ],
-  "chart.usedTitleFmt": [
-    "최근 %d시간 사용률(%)",
-    "Used % (last %dh)",
-    "使用率%（直近%d時間）"
-  ],
   "disp.iconUsedDesc": [
     "메뉴바 링 아이콘이 이 AI의 사용률·색으로 표시됩니다 (로그인 안 됐으면 자동).",
     "The menu bar ring shows this AI's used ratio and color (auto if not logged in).",
@@ -769,20 +749,15 @@
     "Minute",
     "分"
   ],
-  "subItems.chart": [
-    "미니차트",
-    "Mini chart",
-    "ミニチャート"
-  ],
   "subItems.analytics": [
     "분석",
     "Analytics",
     "分析"
   ],
   "subItems.viewDesc": [
-    "5시간 항목 색은 선 모양의 AI 선 색과 항상 같습니다. 미니차트: AI 기본 선은 늘 그리고, 켠 항목 선을 더합니다(기본 선과 똑같은 선은 겹치지 않게 뺍니다). 분석: 끈 항목은 분석 창에서 숨깁니다(내보내기 파일에는 그대로 담깁니다).",
-    "The 5-hour item always matches the AI line color from Line style. Mini chart: the AI's main line is always drawn and checked items are added (a line identical to the main line is skipped). Analytics: unchecked items are hidden in the analytics window (exports still include them).",
-    "5時間の項目の色は線のスタイルのAI線の色と常に同じです。ミニチャート: AIの基本線は常に描き、オンにした項目の線を加えます(基本線と同じ線は重ならないよう除きます)。分析: オフにした項目は分析ウィンドウで非表示になります(エクスポートには含まれます)。"
+    "5시간 항목 색은 선 모양의 AI 선 색과 항상 같습니다. 분석에서 끈 항목은 분석 창에서 숨깁니다(내보내기 파일에는 그대로 담깁니다).",
+    "The 5-hour item always matches the AI line color from Line style. Items unchecked under Analytics are hidden in the analytics window (exports still include them).",
+    "5時間の項目の色は線のスタイルのAI線の色と常に同じです。分析でオフにした項目は分析ウィンドウで非表示になります(エクスポートには含まれます)。"
   ],
   "tokens.modelTotal": [
     "모델별 토큰 합계",
@@ -915,24 +890,19 @@
     "上限グループ別リクエスト"
   ],
   "tokens.quotaDesc": [
-    "agy /usage 한도 묶음으로 모았습니다. Argon은 별도 한도, 나머지 Gemini는 공용 한도를 씁니다.",
-    "Grouped by agy /usage limit: Argon has its own limit, other Gemini models share one.",
-    "agy /usage の上限グループ別です。Argon は別枠、その他の Gemini は共通の上限を使います。"
+    "Antigravity가 Gemini 모델과 Claude·GPT 모델의 한도를 따로 세는 것에 맞춰 묶었습니다.",
+    "Grouped the way Antigravity counts its limits: Gemini models and Claude·GPT models separately.",
+    "Antigravity が Gemini モデルと Claude・GPT モデルの上限を別々に数えるのに合わせてまとめています。"
   ],
   "tokens.quota.gemini": [
-    "Gemini 공용 한도",
-    "Shared Gemini limit",
-    "Gemini 共通上限"
-  ],
-  "tokens.quota.argon": [
-    "Argon 별도 한도",
-    "Argon limit",
-    "Argon 別枠上限"
+    "Gemini 모델",
+    "Gemini models",
+    "Gemini モデル"
   ],
   "tokens.quota.thirdParty": [
-    "Claude·GPT 한도",
-    "Claude·GPT limit",
-    "Claude・GPT 上限"
+    "Claude·GPT 모델",
+    "Claude·GPT models",
+    "Claude・GPT モデル"
   ],
   "tokens.agyThirdParty": [
     "기타(Claude·GPT)",
@@ -1189,16 +1159,6 @@
     "Select which items to display in the info card and menu opened by clicking the icon.",
     "アイコンをクリックして開く情報カードやメニューに表示する項目を選択します。"
   ],
-  "help.chartRange": [
-    "미니 차트에 최근 몇 시간의 사용량을 그릴지 정합니다.",
-    "Set how many hours of recent usage to display in the mini chart.",
-    "ミニチャートに直近何時間分の使用量を描画するかを設定します。"
-  ],
-  "help.chartHover": [
-    "미니 차트 위에 마우스를 올리면 그 시각의 사용량 값을 보여 줍니다.",
-    "Hovering over the mini chart displays the usage value at that point in time.",
-    "ミニチャートの上にマウスを合わせると、その時刻の使用量の値を表示します。"
-  ],
   "help.interval": [
     "각 AI의 사용량을 얼마나 자주 새로 읽어 올지 정합니다. 짧을수록 최신 값이지만 요청이 잦아집니다.",
     "Set how often to refresh each AI's usage. Shorter intervals keep values up to date, but increase request frequency.",
@@ -1260,9 +1220,9 @@
     "オフにすると、このAIの線を枠に描画しません。メニューの使用量情報はそのまま表示されます。"
   ],
   "help.subItemOpts": [
-    "색: 항목의 색 · 테두리 선: 선에 그리기 · 메뉴: 정보 카드와 메뉴에 보이기 · 미니차트: 미니 차트에 선 더하기 · 분석: 분석 창에 보이기. 색과 테두리 선은 '항목별 색으로 겹쳐 그리기'를 켜야 쓰입니다.",
-    "Color: item color · Line: draw on the border line · Menu: show in the info card and menu · Mini chart: add a line · Analytics: show in Analytics. Color and Line apply only when \"Overlay items by color\" is on.",
-    "色: 項目の色 ・ 枠線: 線に描く ・ メニュー: 情報カードとメニューに表示 ・ ミニチャート: 線を追加 ・ 分析: 分析ウィンドウに表示。色と枠線は「項目別の色で重ねる」をオンにしたときに使われます。"
+    "색: 항목의 색 · 테두리 선: 선에 그리기 · 메뉴: 글자로 보는 정보 카드에 보이기 · 분석: 분석 창에 보이기. 색과 테두리 선은 '항목별 색으로 겹쳐 그리기'를 켜야 쓰입니다.",
+    "Color: item color · Line: draw on the border line · Menu: show in the text info card · Analytics: show in Analytics. Color and Line apply only when \"Overlay items by color\" is on.",
+    "色: 項目の色 ・ 枠線: 線に描く ・ メニュー: 文字の情報カードに表示 ・ 分析: 分析ウィンドウに表示。色と枠線は「項目別の色で重ねる」をオンにしたときに使われます。"
   ],
   "help.partition": [
     "화면 안쪽에 가로 경계선을 두어 화면을 구역으로 나눕니다. 나눈 구역은 아래 배치에서 AI마다 감쌀 곳으로 고를 수 있습니다.",
@@ -1525,9 +1485,9 @@
     "ポップアップの形"
   ],
   "sl.shapeDesc": [
-    "화면 끝에 붙을지 떨어질지, 꼭짓점에서의 모양, 모서리와 움직임, 처음 화면을 정합니다",
-    "Attached or detached, the shape in screen corners, rounding, motion and the first view",
-    "画面端につけるか離すか、四隅での形、角と動き、最初の画面を決めます"
+    "화면 끝에 붙을지 떨어질지, 꼭짓점에서의 모양, 모서리와 움직임을 정합니다",
+    "Attached or detached, the shape in screen corners, rounding and motion",
+    "画面端につけるか離すか、四隅での形、角と動きを決めます"
   ],
   "sl.matDesc": [
     "상자의 바탕과 투명도, 빛 번짐을 정합니다",
@@ -1570,9 +1530,9 @@
     "最初に表示する画面"
   ],
   "sl.openViewNote": [
-    "상자를 열 때마다 이 화면부터 나옵니다. 윗줄 단추로 언제든 바꿔 볼 수 있습니다. 간단히는 이름과 %만 모은 고정 화면입니다",
-    "The box always opens with this view. Switch anytime with the header buttons. Simple is a fixed view with only names and %",
-    "ボックスを開くたびにこの画面から始まります。上部のボタンでいつでも切り替えられます。シンプルは名前と%だけの固定画面です"
+    "상자를 열 때마다 이 화면부터 나옵니다. 윗줄 단추로 언제든 바꿔 볼 수 있습니다",
+    "The box always opens with this view. Switch anytime with the header buttons",
+    "ボックスを開くたびにこの画面から始まります。上部のボタンでいつでも切り替えられます"
   ],
   "sl.quick.mat": [
     "바로 쓰는 재질",
@@ -2370,9 +2330,9 @@
     "メニューバー"
   ],
   "set.desc.menubar": [
-    "아이콘에 보일 내용과 정보 카드",
-    "What the icon shows and the information card",
-    "アイコンに表示する内容と情報カード"
+    "아이콘에 보일 AI와 %를 고릅니다",
+    "Which AI and percentages the icon shows",
+    "アイコンに表示するAIと%を選びます"
   ],
   "set.page.saved": [
     "저장한 설정",
@@ -3114,16 +3074,6 @@
     "Name",
     "名前"
   ],
-  "sl.159": [
-    "정보와 배치",
-    "Information and layout",
-    "情報と配置"
-  ],
-  "sl.160": [
-    "상자에 무엇을 보일지, 어디에 놓을지 고릅니다. 자리마다 따로 저장됩니다",
-    "Choose what to show and where. Saved separately for each location",
-    "表示する情報と配置を選びます。場所ごとに保存されます"
-  ],
   "sl.161": [
     "보일 정보",
     "Visible information",
@@ -3223,16 +3173,6 @@
     "정보를 빠짐없이",
     "All information included",
     "情報を漏れなく"
-  ],
-  "sl.182": [
-    "맑은 유리",
-    "Clear glass",
-    "明るいガラス"
-  ],
-  "sl.183": [
-    "밝은 유리에 검은 글자",
-    "Black text on light glass",
-    "明るいガラスに黒い文字"
   ],
   "sl.184": [
     "메뉴바처럼",
@@ -3349,16 +3289,6 @@
     "A lighter look",
     "軽やかに表示"
   ],
-  "sl.216": [
-    "굵은 한 줄",
-    "One thick ring",
-    "太い1本線"
-  ],
-  "sl.217": [
-    "5시간만",
-    "5-hour only",
-    "5時間のみ"
-  ],
   "sl.218": [
     "주간 먼저",
     "Weekly first",
@@ -3388,11 +3318,6 @@
     "모델별 한도까지",
     "Include per-model limits",
     "モデル別の上限まで"
-  ],
-  "sl.224": [
-    "세 겹 붙임",
-    "Three touching rings",
-    "接した三重リング"
   ],
   "sl.225": [
     "아래가 열린 모양",
@@ -4025,9 +3950,9 @@
     "%@日"
   ],
   "sl.boardTitle": [
-    "상자 배치",
-    "Box layout",
-    "ボックスの配置"
+    "한눈에 배치",
+    "Overview layout",
+    "一覧の配置"
   ],
   "sl.placeNote": [
     "자리마다 배치를 따로 저장합니다",
@@ -4155,7 +4080,7 @@
     "はっきり"
   ],
   "sl.ai.vividNote": [
-    "넷이 가장 잘 구분됩니다",
+    "서로 가장 잘 구분됩니다",
     "Easiest to tell apart",
     "いちばん見分けやすい"
   ],
@@ -4294,16 +4219,6 @@
     "One per limit",
     "上限ごとに別の色"
   ],
-  "sl.dt.soft": [
-    "부드럽게",
-    "Soft",
-    "やわらかく"
-  ],
-  "sl.dt.itemNote": [
-    "5시간, 주간, 모델별로 다른 색",
-    "Different for 5-hour, weekly and model limits",
-    "5時間、週間、モデル別に違う色"
-  ],
   "sl.pick.title": [
     "직접 고르기",
     "Pick your own",
@@ -4364,6 +4279,11 @@
     "Name (added automatically if empty)",
     "名前(空欄なら自動で付けます)"
   ],
+  "sl.my.rename": [
+    "이름 바꾸기",
+    "Rename",
+    "名前を変更"
+  ],
   "sl.my.save": [
     "지금 색 저장",
     "Save current colors",
@@ -4408,6 +4328,46 @@
     "되돌리기",
     "Undo",
     "元に戻す"
+  ],
+  "sl.mp.title": [
+    "내 프리셋",
+    "My presets",
+    "マイプリセット"
+  ],
+  "sl.mp.save": [
+    "지금 설정 저장",
+    "Save current setup",
+    "今の設定を保存"
+  ],
+  "sl.mp.note": [
+    "모양, 재질, 색, 배치, 여는 방법을 한 벌로 저장합니다. 솟는 자리와 화면, 단축키, 메뉴바 설정은 저장하지 않아 적용해도 그대로입니다",
+    "Saves shape, material, colors, layout and how it opens as one set. Position, displays, shortcut keys and menu bar settings are not saved and stay as they are",
+    "形、素材、色、配置、開き方をまとめて保存します。出る位置と画面、ショートカット、メニューバーの設定は保存せず、適用しても変わりません"
+  ],
+  "sl.mp.replace": [
+    "지금 설정으로 덮어쓰기",
+    "Replace with current",
+    "今の設定で上書き"
+  ],
+  "sl.mp.replaceNote": [
+    "이름은 그대로 두고 설정만 바꿉니다",
+    "Keeps the name and changes only the settings",
+    "名前はそのままで設定だけ変えます"
+  ],
+  "sl.mp.empty": [
+    "저장한 프리셋이 없습니다. 마음에 드는 설정을 여기에서 저장하세요",
+    "No saved presets yet. Save a setup you like here",
+    "保存したプリセットはまだありません。気に入った設定をここで保存してください"
+  ],
+  "sl.mp.removed": [
+    "프리셋을 지웠습니다",
+    "Preset deleted",
+    "プリセットを削除しました"
+  ],
+  "sl.mp.ready": [
+    "준비된 프리셋",
+    "Ready-made presets",
+    "用意されたプリセット"
   ],
   "sl.hoverColor": [
     "마우스를 대면 AI 색으로",
@@ -5335,14 +5295,14 @@
     "文字"
   ],
   "card.textNote": [
-    "아래에서 고른 항목만 글자로 보입니다",
-    "Shows only the items chosen below, as text",
-    "下で選んだ項目だけを文字で表示します"
+    "고른 항목을 고리와 막대 없이 글자로 보여 줍니다",
+    "Shows the chosen items as text, without rings or bars",
+    "選んだ項目をリングやバーなしの文字で表示します"
   ],
   "card.help": [
-    "아이콘을 누르거나 가리켰을 때, 그리고 선에 마우스를 댔을 때 뜨는 정보 카드가 모두 함께 바뀝니다",
-    "Applies to every info card: from the icon and beside the border line",
-    "アイコンから開くカードと線の横に出るカードがすべて一緒に変わります"
+    "아이콘에서 뜨는 카드에만 적용됩니다. 선 옆 정보 카드는 테두리 선에서 따로 정합니다",
+    "Applies only to the card from the icon. The card beside the line has its own settings under Border lines",
+    "アイコンから開くカードだけに適用されます。線の横のカードは画面の枠線で個別に決めます"
   ],
   "sl.hotTaken": [
     "다른 앱이 쓰고 있는 단축키라 동작하지 않습니다. 다른 단축키를 골라 주세요",
@@ -5650,7 +5610,7 @@
     "角と動き"
   ],
   "sl.viewButtons": [
-    "처음 화면과 버튼",
+    "처음 화면과 단추",
     "First view and buttons",
     "最初の画面とボタン"
   ],
@@ -5668,5 +5628,345 @@
     "이 AI의 '항목별 색으로 겹쳐 그리기'를 켜면 바꿀 수 있습니다",
     "Turn on \"Overlay items by color\" for this AI to change this",
     "このAIの「項目別の色で重ねる」をオンにすると変更できます"
+  ],
+  "tokens.quota.other": [
+    "기타 모델",
+    "Other models",
+    "その他のモデル"
+  ],
+  "acct.agyVia": [
+    "Antigravity CLI(agy)에서 읽습니다",
+    "Read from Antigravity CLI (agy)",
+    "Antigravity CLI(agy)から読み取ります"
+  ],
+  "acct.agyMissing": [
+    "연결 안 됨",
+    "Not connected",
+    "未接続"
+  ],
+  "acct.agyFailed": [
+    "읽지 못함",
+    "Couldn't read",
+    "読み取れません"
+  ],
+  "acct.agyCheck": [
+    "다시 확인",
+    "Check again",
+    "再確認"
+  ],
+  "acct.agyHow": [
+    "Antigravity 사용량은 Gemini 웹·앱 사용량과 별개입니다. Antigravity CLI(agy)를 설치하고 터미널에서 agy를 한 번 실행해 로그인하면 자동으로 나옵니다.",
+    "Antigravity usage is separate from Gemini web and app usage. Install Antigravity CLI (agy), run agy once in a terminal and sign in, and it appears here automatically.",
+    "Antigravity の使用量は Gemini の Web・アプリの使用量とは別です。Antigravity CLI(agy)をインストールし、ターミナルで agy を一度実行してログインすると自動で表示されます。"
+  ],
+  "acct.agyRelogin": [
+    "agy가 설치돼 있지만 사용량을 읽지 못했습니다. 터미널에서 agy를 실행해 로그인돼 있는지 확인하세요.",
+    "agy is installed but usage couldn't be read. Run agy in a terminal and make sure you're signed in.",
+    "agy はインストール済みですが使用量を読み取れませんでした。ターミナルで agy を実行し、ログイン状態を確認してください。"
+  ],
+  "acct.agyOff": [
+    "연결 끊음",
+    "Disconnected",
+    "接続を解除済み"
+  ],
+  "acct.agyConnect": [
+    "연결",
+    "Connect",
+    "接続"
+  ],
+  "acct.agyDisconnect": [
+    "연결 끊기",
+    "Disconnect",
+    "接続を解除"
+  ],
+  "acct.agyNote": [
+    "Gemini 로그인과 별개입니다. 이 컴퓨터의 agy에 로그인된 계정 하나를 읽으며, 계정은 터미널에서 agy logout과 agy login으로 바꿉니다. 연결을 끊어도 agy 로그인은 그대로입니다.",
+    "Separate from your Gemini sign-in. Reads the one account signed in to agy on this computer; switch it in a terminal with agy logout and agy login. Disconnecting here keeps you signed in to agy.",
+    "Gemini のログインとは別です。このコンピュータの agy にログイン中のアカウント1つを読み取ります。アカウントはターミナルの agy logout と agy login で切り替えます。接続を解除しても agy のログインはそのままです。"
+  ],
+  "acct.agyOffNote": [
+    "UsageMeter가 Antigravity를 읽지 않고 화면에도 보이지 않습니다. agy 로그인과 지금까지의 사용 기록은 그대로이며, 다시 연결하면 쓰던 자리와 색으로 돌아옵니다.",
+    "UsageMeter doesn't read or show Antigravity. Your agy sign-in and past usage history are kept, and reconnecting restores its place and colors.",
+    "UsageMeter は Antigravity を読み取らず、画面にも表示しません。agy のログインとこれまでの使用記録は残り、再接続すると元の位置と色に戻ります。"
+  ],
+  "sl.simpleBoard": [
+    "간단히 배치",
+    "Simple layout",
+    "シンプルの配置"
+  ],
+  "sl.detailBoard": [
+    "자세히 배치",
+    "Details layout",
+    "詳細の配置"
+  ],
+  "sl.viewCols": [
+    "한 줄에 놓을 AI",
+    "AIs per row",
+    "1行に並べるAI"
+  ],
+  "sl.viewAuto": [
+    "자동",
+    "Auto",
+    "自動"
+  ],
+  "sl.viewHint": [
+    "AI를 끌면 차례가 바뀌고, X를 누르면 보이지 않습니다. 뜬 상자의 AI를 꾹 눌러도 고칠 수 있습니다",
+    "Drag an AI to reorder it, or click X to hide it. You can also press and hold an AI in the open box",
+    "AIをドラッグすると順番が変わり、Xを押すと非表示になります。開いたボックスのAIを長押ししても編集できます"
+  ],
+  "sl.viewAis": [
+    "보일 AI",
+    "AIs to show",
+    "表示するAI"
+  ],
+  "sl.viewAisNote": [
+    "끈 AI는 이 보기에 나오지 않습니다",
+    "Unchecked AIs stay out of this view",
+    "オフにしたAIはこの表示に出ません"
+  ],
+  "sl.viewLimits": [
+    "보일 한도",
+    "Limits to show",
+    "表示する上限"
+  ],
+  "sl.viewLimitsNote": [
+    "끈 한도는 이 보기에 나오지 않습니다",
+    "Unchecked limits stay out of this view",
+    "オフにした上限はこの表示に出ません"
+  ],
+  "sl.detailColsNote": [
+    "자동은 옆쪽 상자에서 한 줄에 하나, 나머지는 둘입니다",
+    "Auto puts one per row on side edges and two elsewhere",
+    "自動は左右のボックスで1つ、それ以外は2つです"
+  ],
+  "card.updatedFmt": [
+    "%@ 갱신",
+    "Updated %@",
+    "%@ 更新"
+  ],
+  "card.lineHelp": [
+    "선 옆에 뜨는 카드에만 적용됩니다. 아이콘에서 뜨는 카드는 따로 정합니다",
+    "Applies only to the card beside the line. The card from the icon has its own settings",
+    "線の横に出るカードだけに適用されます。アイコンから開くカードは個別に決めます"
+  ],
+  "set.group.boxLook": [
+    "상자 모양",
+    "Box style",
+    "ボックスの見た目"
+  ],
+  "set.group.boxOpen": [
+    "상자 여닫기",
+    "Opening the box",
+    "ボックスの開閉"
+  ],
+  "set.desc.glance": [
+    "한눈에 보기에 무엇을 어디에 놓을지 고릅니다. 자리마다 따로 저장됩니다",
+    "What to show in Overview and where. Saved separately for each location",
+    "一覧に何をどこへ置くかを選びます。場所ごとに保存されます"
+  ],
+  "set.desc.simple": [
+    "간단히 보기에 나올 AI와 차례를 정합니다. 다른 보기는 바뀌지 않습니다",
+    "Which AIs appear in Simple and in what order. Other views stay the same",
+    "シンプルに出すAIと順番を決めます。他の表示は変わりません"
+  ],
+  "set.desc.detail": [
+    "자세히 보기에 나올 AI, 차례, 한도를 정합니다. 다른 보기는 바뀌지 않습니다",
+    "Which AIs and limits appear in Details and in what order. Other views stay the same",
+    "詳細に出すAI、順番、上限を決めます。他の表示は変わりません"
+  ],
+  "set.desc.chart": [
+    "그래프와 소진 예상이 어느 AI를 얼마 동안 보일지 정합니다",
+    "Which AI and time range the charts and estimate use",
+    "グラフと予測で使うAIと期間を決めます"
+  ],
+  "set.desc.buttons": [
+    "상자를 열면 먼저 나올 보기와 상자 안 단추를 정합니다",
+    "The view that opens first and the buttons inside the box",
+    "最初に開く表示とボックス内のボタンを決めます"
+  ],
+  "set.page.trayIcon": [
+    "아이콘",
+    "Icon",
+    "アイコン"
+  ],
+  "set.page.trayClick": [
+    "클릭 동작",
+    "Clicks",
+    "クリック動作"
+  ],
+  "set.desc.trayClick": [
+    "아이콘을 누르면 무엇이 열릴지 정합니다",
+    "What opens when you click the icon",
+    "アイコンを押すと何が開くかを決めます"
+  ],
+  "set.page.infoCard": [
+    "정보 카드",
+    "Info card",
+    "情報カード"
+  ],
+  "set.desc.infoCard": [
+    "아이콘에서 뜨는 정보 카드가 언제 나오고 무엇을 보일지 정합니다",
+    "When the card from the icon appears and what it shows",
+    "アイコンから開く情報カードの出し方と内容を決めます"
+  ],
+  "win.set.desc.menubar": [
+    "아이콘에 보일 AI를 고릅니다",
+    "Which AI the icon shows",
+    "アイコンに表示するAIを選びます"
+  ],
+  "lineCard.where": [
+    "뜨는 곳",
+    "Where it appears",
+    "出る場所"
+  ],
+  "lineCard.mark": [
+    "강조",
+    "Highlight",
+    "強調"
+  ],
+  "sl.quick.info": [
+    "바로 쓰는 정보",
+    "Ready-made contents",
+    "すぐ使える情報"
+  ],
+  "set.page.theme": [
+    "상자 테마",
+    "Box themes",
+    "ボックスのテーマ"
+  ],
+  "set.desc.theme": [
+    "상자의 AI별 색과 자세히 보기 색을 한 번에 맞춥니다. 테두리 선과 분석의 색은 그대로입니다",
+    "Matches the AI colors and Details colors of the box at once. Border lines and analytics stay the same",
+    "ボックスのAI別の色と詳細の色をまとめて合わせます。枠線と分析の色は変わりません"
+  ],
+  "sl.g.start": [
+    "기본",
+    "Basics",
+    "基本"
+  ],
+  "sl.g.mat": [
+    "재질",
+    "Material",
+    "素材"
+  ],
+  "sl.g.info": [
+    "보일 정보",
+    "Information",
+    "表示する情報"
+  ],
+  "sl.g.use": [
+    "모양과 쓰임",
+    "Shape and use",
+    "形と使い方"
+  ],
+  "sl.g.mouse": [
+    "마우스를 대서",
+    "By hovering",
+    "マウスを当てて"
+  ],
+  "sl.g.button": [
+    "버튼을 눌러서",
+    "By clicking a button",
+    "ボタンを押して"
+  ],
+  "sl.g.keys": [
+    "단축키로",
+    "By shortcut",
+    "ショートカットで"
+  ],
+  "sl.g.place": [
+    "고리를 놓는 방법",
+    "Ring placement",
+    "リングの置き方"
+  ],
+  "sl.g.line": [
+    "두께와 끝",
+    "Thickness and ends",
+    "太さと端"
+  ],
+  "sl.g.form": [
+    "형태",
+    "Form",
+    "形"
+  ],
+  "sl.g.one": [
+    "한 가지 색",
+    "One color",
+    "1色"
+  ],
+  "sl.g.two": [
+    "고리마다 다른 색",
+    "A color per ring",
+    "リングごとに違う色"
+  ],
+  "sl.g.follow": [
+    "다른 색을 따라가기",
+    "Follow other colors",
+    "他の色に合わせる"
+  ],
+  "sl.g.plain": [
+    "색",
+    "Color",
+    "色"
+  ],
+  "sl.f.thin": [
+    "얇은 막대",
+    "Thin bar",
+    "細いバー"
+  ],
+  "sl.f.thinNote": [
+    "화면을 거의 가리지 않는 선을 누릅니다",
+    "Click a line that barely covers the screen",
+    "画面をほとんど隠さない線を押します"
+  ],
+  "sl.r.bold": [
+    "굵은 고리",
+    "Thick rings",
+    "太いリング"
+  ],
+  "sl.r.boldNote": [
+    "멀리서도 잘 보입니다",
+    "Easy to see from a distance",
+    "離れていても見やすい"
+  ],
+  "sl.i.baseNote": [
+    "5시간과 주간을 함께",
+    "5-hour and weekly together",
+    "5時間と週間を一緒に"
+  ],
+  "sl.i.five": [
+    "5시간만",
+    "5-hour only",
+    "5時間のみ"
+  ],
+  "sl.i.bare": [
+    "글자 없이",
+    "No text",
+    "文字なし"
+  ],
+  "sl.i.bareNote": [
+    "고리만 보입니다",
+    "Rings only",
+    "リングだけを表示"
+  ],
+  "sl.b.round": [
+    "둥근 카드",
+    "Round card",
+    "丸いカード"
+  ],
+  "sl.b.roundNote": [
+    "크게 둥글고 멀리 떨어져 출렁",
+    "Very round, further away, bouncy",
+    "大きく丸く、離れて揺れる"
+  ],
+  "sl.b.near": [
+    "바짝 붙은 카드",
+    "Close card",
+    "端に近いカード"
+  ],
+  "sl.b.nearNote": [
+    "화면 끝에 가깝고 출렁임 없이",
+    "Near the edge, no bounce",
+    "画面端に近く、揺れなし"
   ]
 }

@@ -28,6 +28,8 @@ Windows 10/11, x64 and ARM64.
 - Move the mouse to a screen edge or press a shortcut to raise the box (glance, simple or detailed, with adjustable layout, shape and colors)
 - With several monitors, choose the screens, edges and corners that open the box on a drawing of your real arrangement (it never opens where screens meet)
 - Pick the box background and open button colors separately, and set where the button and the box appear (changes show right away), with an optional arrow on the button
+- Every limit shows its real time window, such as 5 hours, 24 hours or a week, and Grok shows its usable modes and Grok Build separately (v3.7.0)
+- Show every model limit or only the tightest one, and join the color and history of a renamed model (v3.7.0)
 - Reorder or hide AIs in the Simple and Details views, and save your box settings as named presets you can rename (v3.6.0)
 - Box themes match the AI colors and Details colors of the box at once (v3.6.0)
 - Antigravity usage appears separately from Gemini when Antigravity CLI (agy) is installed and signed in; disconnect it any time in AI and accounts (v3.6.0)

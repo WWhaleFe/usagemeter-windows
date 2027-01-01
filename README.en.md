@@ -2,7 +2,7 @@
 
 [한국어](README.md) · **English**
 
-A Windows tray widget that shows your remaining **Claude · Gemini · Antigravity · Codex (ChatGPT plan) · Grok** usage as thin colored bands along the screen edges.
+A Windows tray widget that shows your remaining **Claude · Gemini · Antigravity · Codex (ChatGPT plan) · Grok · Muse · Kimi** usage as thin colored bands along the screen edges.
 As you use up your quota, the band gets shorter, so you can tell how much is left at a glance.
 
 This repository is **the Windows version, published to the Microsoft Store**. The macOS version lives in [usagemeter](https://github.com/WWhaleFe/usagemeter); both are built from the same Rust code.
@@ -28,6 +28,7 @@ Windows 10/11, x64 and ARM64.
 - Move the mouse to a screen edge or press a shortcut to raise the box (glance, simple or detailed, with adjustable layout, shape and colors)
 - With several monitors, choose the screens, edges and corners that open the box on a drawing of your real arrangement (it never opens where screens meet)
 - Pick the box background and open button colors separately, and set where the button and the box appear (changes show right away), with an optional arrow on the button
+- Weekly limit of the Muse app (muse.ai) and monthly limit of global Kimi (kimi.ai). Muse Code and the China version of Kimi are not supported (v3.7.0)
 - Every limit shows its real time window, such as 5 hours, 24 hours or a week, and Grok shows its usable modes and Grok Build separately (v3.7.0)
 - Show every model limit or only the tightest one, and join the color and history of a renamed model (v3.7.0)
 - Reorder or hide AIs in the Simple and Details views, and save your box settings as named presets you can rename (v3.6.0)
